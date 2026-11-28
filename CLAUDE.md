@@ -100,7 +100,7 @@ cd frontend && npm run build
 - `frontend` から `backend` のファイルを import する。逆も同じ。
 - コンポーネントや hook 以外の場所に `fetch` を増やす。`src/api/client.ts` の `request` を経由する。
 - 秘密やトークンをソースやログやチャットの貼り付けに含める。`.env` は読めない前提で、値はユーザーがローカルファイルへ書く。
-- `git push --force`、`git reset --hard`、`git clean -f`、`sudo`、対象を限らない `rm -rf` を実行する。例外は `.playwright_mcp` 配下の削除だけ。
+- `git push --force`、`git reset --hard`、`git clean -f`、`sudo`、対象を限らない `rm -rf` を実行する。例外は `.playwright_mcp` と `/tmp` 配下の削除だけ。`/tmp/../etc` や `/tmpfoo` は含まない。
 - サンプルのインメモリ実装を、説明なしに ORM や認証基盤へ広げない。必要なら repository の差し替えとして計画してから行う。
 - 生成したコードを読まずに、無関係なファイルまで整形・改名して差分を膨らませる。
 - 依頼されていないリファクタを、機能追加のコミットに混ぜる。

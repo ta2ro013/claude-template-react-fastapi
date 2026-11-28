@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Deny destructive bash even when it is wrapped in a compound command.
-# Recursive rm is denied except when every target is .playwright_mcp
-# (Playwright MCP snapshots). Exit 0 with no output to leave the normal
-# permission flow unchanged.
+# Recursive rm is denied except when every target is under .playwright_mcp
+# or under /tmp (after collapsing . and ..). Exit 0 with no output to leave
+# the normal permission flow unchanged.
 command=$(jq -r '.tool_input.command // empty' 2>/dev/null || true)
 if [[ -z "$command" ]]; then
   exit 0
@@ -38,6 +38,41 @@ is_playwright_output() {
   return 1
 }
 
+# Lexical absolute path. Returns 1 if the path is not absolute or climbs above /.
+normalize_abs() {
+  local path="$1" part out=""
+  local -a parts=() raw=()
+  [[ "$path" == /* ]] || return 1
+  IFS=/ read -ra raw <<< "$path"
+  for part in "${raw[@]}"; do
+    [[ -z "$part" || "$part" == "." ]] && continue
+    if [[ "$part" == ".." ]]; then
+      [[ ${#parts[@]} -eq 0 ]] && return 1
+      unset 'parts[-1]'
+      continue
+    fi
+    parts+=("$part")
+  done
+  for part in "${parts[@]}"; do
+    out+="/$part"
+  done
+  [[ -z "$out" ]] && out="/"
+  printf '%s' "$out"
+}
+
+# /tmp and its children only. /tmpfoo and /tmp/../etc stay denied.
+is_under_tmp() {
+  local path="$1" normalized
+  path="${path%/}"
+  [[ -n "$path" ]] || return 1
+  normalized=$(normalize_abs "$path") || return 1
+  [[ "$normalized" == /tmp || "$normalized" == /tmp/* ]]
+}
+
+is_allowed_rm_target() {
+  is_playwright_output "$1" || is_under_tmp "$1"
+}
+
 # Split on command separators, then inspect each rm.
 while IFS= read -r segment; do
   segment="${segment#"${segment%%[![:space:]]*}"}"
@@ -65,11 +100,11 @@ while IFS= read -r segment; do
 
   if [[ "$recursive" -eq 1 ]]; then
     if [[ ${#targets[@]} -eq 0 ]]; then
-      deny "再帰削除 (rm -r / rm -rf) は禁止です。例外は .playwright_mcp 配下だけです。"
+      deny "再帰削除 (rm -r / rm -rf) は禁止です。例外は .playwright_mcp と /tmp 配下だけです。"
     fi
     for target in "${targets[@]}"; do
-      if ! is_playwright_output "$target"; then
-        deny "再帰削除 (rm -r / rm -rf) は禁止です。例外は .playwright_mcp 配下だけです。"
+      if ! is_allowed_rm_target "$target"; then
+        deny "再帰削除 (rm -r / rm -rf) は禁止です。例外は .playwright_mcp と /tmp 配下だけです。"
       fi
     done
   fi

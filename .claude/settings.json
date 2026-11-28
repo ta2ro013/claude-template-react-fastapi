@@ -51,6 +51,15 @@
       "Bash(rm -fr .playwright_mcp *)",
       "Bash(rm -rf ./.playwright_mcp)",
       "Bash(rm -rf ./.playwright_mcp *)",
+      "Bash(rm -rf /tmp)",
+      "Bash(rm -rf /tmp/)",
+      "Bash(rm -rf /tmp/*)",
+      "Bash(rm -r /tmp)",
+      "Bash(rm -r /tmp/)",
+      "Bash(rm -r /tmp/*)",
+      "Bash(rm -fr /tmp)",
+      "Bash(rm -fr /tmp/)",
+      "Bash(rm -fr /tmp/*)",
       "mcp__playwright__*"
     ],
     "ask": [
