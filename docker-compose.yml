@@ -1,0 +1,22 @@
+# Optional. Day-to-day development is `just dev` on the host.
+# This file boots both processes in containers without mounting source,
+# so it runs the image contents rather than your live edits.
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      APP_ENVIRONMENT: local
+      APP_CORS_ORIGINS: http://localhost:5173
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:5173"
+    environment:
+      # Read by vite.config.ts when the dev server starts. The browser still
+      # calls /api on :5173, and Vite forwards that to the backend container.
+      API_PROXY_TARGET: http://backend:8000
+    depends_on:
+      - backend
