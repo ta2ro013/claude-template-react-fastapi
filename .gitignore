@@ -27,6 +27,12 @@ coverage/
 # Claude Code personal overrides
 .claude/settings.local.json
 
+# Personal git hook overrides. Not Claude Code hooks (.claude/hooks).
+lefthook-local.yml
+
+# OpenAPI JSON is an input to just gen-api. The TypeScript output is committed.
+frontend/src/api/generated/openapi.json
+
 # Playwright MCP snapshots and traces
 .playwright_mcp/
 

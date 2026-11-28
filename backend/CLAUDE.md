@@ -32,7 +32,10 @@ uv run ruff check .
 uv run ruff format .
 uv run pyright
 uv run lint-imports
+uv run python -m scripts.export_openapi ../frontend/src/api/generated/openapi.json
 ```
+
+schema を変えたら、リポジトリルートで `just gen-api`。サーバは起動しない。`scripts/export_openapi.py` が `app.openapi()` を JSON にする。生成された TypeScript は手で編集しない。
 
 依存は `uv add` / `uv add --dev`。`uv.lock` をコミットする。テスト用 HTTP クライアントは `httpx2`（Starlette の `TestClient` が要求する）。
 

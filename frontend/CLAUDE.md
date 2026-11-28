@@ -4,15 +4,25 @@ React + TypeScript + Vite。全体規則はルートの `CLAUDE.md`。
 
 ## 置き場所
 
-| パス                   | 役割                                          |
-| ---------------------- | --------------------------------------------- |
-| `src/api/client.ts`    | `fetch` の唯一の出入り口。`ApiError` を投げる |
-| `src/api/*.ts`         | リソースごとの関数。パスは `/api/...`         |
-| `src/api/types.ts`     | backend schema と同じ JSON 形。snake_case     |
-| `src/features/<name>/` | 画面、フォーム、その feature の hook          |
-| `src/components/`      | 2つ以上の feature で使う表示部品だけ          |
+| パス                          | 役割                                          |
+| ----------------------------- | --------------------------------------------- |
+| `src/api/client.ts`           | `fetch` の唯一の出入り口。`ApiError` を投げる |
+| `src/api/*.ts`                | リソースごとの関数。パスは `/api/...`         |
+| `src/api/generated/schema.ts` | `just gen-api` の出力。手で編集しない         |
+| `src/api/types.ts`            | 生成型の別名だけ。形を直接書かない            |
+| `src/features/<name>/`        | 画面、フォーム、その feature の hook          |
+| `src/components/`             | 2つ以上の feature で使う表示部品だけ          |
 
 コンポーネントに `fetch` を書かない。hook は `src/api` の関数だけを呼ぶ。
+
+HTTP は `src/api/**` だけ。Biome がそれ以外を失敗させる。
+
+| ルール                      | 禁止                                                                                                  | 許可         |
+| --------------------------- | ----------------------------------------------------------------------------------------------------- | ------------ |
+| `style/noRestrictedGlobals` | `fetch`、`XMLHttpRequest`                                                                             | `src/api/**` |
+| `style/noRestrictedImports` | axios、openapi-fetch、node-fetch、cross-fetch、ky、got、superagent、undici、`node:http`、`node:https` | `src/api/**` |
+
+backend の schema を変えたら、リポジトリルートで `just gen-api`。生成ファイルは手で編集しない。
 
 ## 開発サーバ
 
@@ -28,6 +38,8 @@ npm run format     # biome check --write
 npm run typecheck  # tsc
 npm run build
 ```
+
+API 型の生成はリポジトリルートの `just gen-api`。`openapi-typescript` はルートの devDependency（frontend は TypeScript 6、peer は TypeScript 5）。
 
 ## 規約
 

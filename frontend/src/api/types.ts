@@ -1,22 +1,8 @@
-/** Mirrors backend `app/schemas/note.py` and the health response. JSON is snake_case. */
+/** Aliases for `generated/schema.ts`. Do not declare shapes here. */
 
-export type Health = {
-  status: "ok";
-};
-
-export type Note = {
-  id: string;
-  title: string;
-  body: string;
-  created_at: string;
-};
-
-export type NoteCreate = {
-  title: string;
-  body: string;
-};
-
-export type NoteUpdate = {
-  title?: string;
-  body?: string;
-};
+export type {
+  HealthResponse as Health,
+  NoteCreate,
+  NoteRead as Note,
+  NoteUpdate,
+} from "./generated/schema.ts";

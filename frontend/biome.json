@@ -6,7 +6,13 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!dist", "!coverage", "!package-lock.json"]
+    "includes": [
+      "**",
+      "!dist",
+      "!coverage",
+      "!package-lock.json",
+      "!src/api/generated/openapi.json"
+    ]
   },
   "formatter": {
     "enabled": true,
@@ -26,9 +32,51 @@
       "react": "recommended"
     },
     "rules": {
-      "preset": "recommended"
+      "preset": "recommended",
+      "style": {
+        "noRestrictedGlobals": {
+          "level": "error",
+          "options": {
+            "deniedGlobals": {
+              "fetch": "Call HTTP only from src/api.",
+              "XMLHttpRequest": "Call HTTP only from src/api."
+            }
+          }
+        },
+        "noRestrictedImports": {
+          "level": "error",
+          "options": {
+            "paths": {
+              "axios": "Import HTTP clients only from src/api.",
+              "cross-fetch": "Import HTTP clients only from src/api.",
+              "got": "Import HTTP clients only from src/api.",
+              "isomorphic-fetch": "Import HTTP clients only from src/api.",
+              "ky": "Import HTTP clients only from src/api.",
+              "node-fetch": "Import HTTP clients only from src/api.",
+              "node:http": "Import HTTP clients only from src/api.",
+              "node:https": "Import HTTP clients only from src/api.",
+              "openapi-fetch": "Import HTTP clients only from src/api.",
+              "superagent": "Import HTTP clients only from src/api.",
+              "undici": "Import HTTP clients only from src/api."
+            }
+          }
+        }
+      }
     }
   },
+  "overrides": [
+    {
+      "includes": ["src/api/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedGlobals": "off",
+            "noRestrictedImports": "off"
+          }
+        }
+      }
+    }
+  ],
   "assist": {
     "enabled": true,
     "actions": {
