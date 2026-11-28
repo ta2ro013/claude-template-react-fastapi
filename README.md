@@ -1,6 +1,6 @@
 # Claude Code 向け React + FastAPI テンプレート
 
-Claude Code（Anthropic の CLI コーディングエージェント）と一緒にアプリを始めるための GitHub テンプレートです。特定の組織や業務のコードは入っていません。画面は React（TypeScript、Vite）、API は FastAPI です。
+個人用の GitHub テンプレートです。Claude Code（Anthropic の CLI）で、React（TypeScript、Vite）と FastAPI のアプリを始めます。
 
 最初から層を分けてあり、あとから整理するときの土台にします。同梱の「メモ」は、その切り方の見本です。データはプロセス内メモリにあり、API を止めると消えます。
 
