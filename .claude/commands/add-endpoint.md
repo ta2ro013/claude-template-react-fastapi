@@ -17,11 +17,12 @@ disable-model-invocation: true
    - 見つからない場合はドメイン例外を `app/api/errors.py` で 404 にする
 3. `tests/` に service の単体テストと HTTP テストを追加する。正常系、バリデーション失敗、404 を含める。`create_app()` を使い、状態をテスト間で共有しない。1関数は1つの振る舞いだけにし、AAA の区切りコメントを付ける。
 4. frontend:
-   - `src/api/types.ts` を backend の JSON（snake_case）と揃える
-   - `src/api/<resource>.ts` から `request` だけを使って呼ぶ
+   - リポジトリルートで `just gen-api` を実行する。`src/api/generated/` は手で編集しない
+   - `src/api/types.ts` には生成型の別名だけを足す。形を直接書かない
+   - `src/api/<resource>.ts` から `request` だけを使って呼ぶ。`fetch` と HTTP クライアントの import は `src/api` だけ
    - `src/features/<resource>/` に hook と画面を置き、コンポーネントから `fetch` しない
    - 既存の画面から到達できるようにする
    - Testing Library で、ユーザーが見る操作をテストする
 5. 環境変数を足すなら `Settings` または `import.meta.env` と、対応する `.env.example` だけを更新する。`.env` は読まない。
-6. `just lint` と、追加したテストを実行する。失敗したら直してから終える。
+6. `just lint`、`just check-api`、追加したテストを実行する。失敗したら直してから終える。
 7. 最後に、変更したパス、API、テスト結果を短くまとめる。依頼外のリファクタは混ぜない。

@@ -1,0 +1,41 @@
+# Git hooks. `just setup` installs them into `.git/hooks`.
+# Claude Code hooks live in `.claude/hooks` and are not git hooks.
+pre-commit:
+  parallel: true
+  commands:
+    ruff-check:
+      root: backend/
+      glob: "**/*.py"
+      run: uv run ruff check {staged_files}
+    ruff-format:
+      root: backend/
+      glob: "**/*.py"
+      run: uv run ruff format --check {staged_files}
+    pyright:
+      root: backend/
+      glob: "**/*.py"
+      run: uv run pyright {staged_files}
+    import-linter:
+      root: backend/
+      glob: "**/*.py"
+      run: uv run lint-imports
+    biome:
+      root: frontend/
+      glob: "**/*.{js,jsx,ts,tsx,css,json}"
+      exclude:
+        - package-lock.json
+        - src/api/generated/openapi.json
+      run: ./node_modules/.bin/biome check {staged_files}
+
+# pytest and vitest stay off pre-commit. Skip with: LEFTHOOK_EXCLUDE=tests git push
+pre-push:
+  parallel: true
+  commands:
+    pytest:
+      root: backend/
+      tags: tests
+      run: uv run pytest
+    vitest:
+      root: frontend/
+      tags: tests
+      run: npm test

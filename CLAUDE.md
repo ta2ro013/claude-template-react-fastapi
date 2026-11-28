@@ -42,7 +42,7 @@ docs/         ゴールとフェーズ。product、architecture、roadmap、stat
 - `services` は `NoteRepository` のような Protocol に依存する。具象の DB クラスを new しない。
 - 保存先を替えるときは `repositories` に adapter を足す。service と route は変えない。
 - 画面コンポーネントは `fetch` しない。呼ぶのは `src/api/` だけ。データ取得の状態は feature の hook に置く。
-- JSON は snake_case のまま扱う。フロントで camelCase に変換する層を足さない。`frontend/src/api/types.ts` を backend の schema と揃える。
+- JSON は snake_case のまま扱う。フロントで camelCase に変換する層を足さない。型は `just gen-api` が `frontend/src/api/generated/schema.ts` に書く。このファイルは手で編集しない。
 
 サンプルの保存先はプロセス内メモリである。再起動で消える。本番のデータが必要になったら、新しい repository 実装で差し替える。ルートから SQLite や外部 API を直接触らない。
 
@@ -51,12 +51,15 @@ docs/         ゴールとフェーズ。product、architecture、roadmap、stat
 リポジトリルートで実行する。
 
 ```bash
-just install          # uv sync と npm install
+just setup            # 依存のインストールと lefthook（git hook）
+just install          # uv sync、frontend とルートの npm install
 just dev              # API :8000 と Vite :5173
 just test             # pytest と vitest
 just lint             # ruff、pyright、import-linter、biome、tsc
 just format           # ruff format と biome format
-just check            # lint + test + frontend build
+just gen-api          # OpenAPI から frontend の型を生成
+just check-api        # 生成型が schema と違うと失敗
+just check            # lint + test + frontend build + check-api
 just setup-browser   # Playwright 用 Chromium（初回だけ）
 ```
 
@@ -71,7 +74,31 @@ cd frontend && npm run dev
 cd frontend && npm run build
 ```
 
-依存の追加は `cd backend && uv add <pkg>`、開発専用は `uv add --dev <pkg>`。フロントは `cd frontend && npm install <pkg>`。ロックファイル（`uv.lock`、`package-lock.json`）をコミットする。
+依存の追加は `cd backend && uv add <pkg>`、開発専用は `uv add --dev <pkg>`。フロントは `cd frontend && npm install <pkg>`。ロックファイル（`uv.lock`、`package-lock.json`、ルートの `package-lock.json`）をコミットする。
+
+## Git hook
+
+| ファイル | 役割 |
+| --- | --- |
+| `lefthook.yml` | git の pre-commit と pre-push。`just setup` が `.git/hooks` に入れる |
+| `.claude/hooks/` | Claude Code のツールフック。git hook ではない |
+
+| hook | 対象 | 実行 |
+| --- | --- | --- |
+| pre-commit | staged の `backend/**/*.py` | `ruff check`、`ruff format --check`、`pyright`、`lint-imports` |
+| pre-commit | staged の frontend（js/ts/css/json） | `biome check` |
+| pre-push | リポジトリ全体 | `pytest` と `vitest`。省くときは `LEFTHOOK_EXCLUDE=tests git push` |
+
+pre-commit は parallel。pytest と vitest は pre-commit に入れない。個人の上書きは `lefthook-local.yml`（git に入れない）。
+
+## API の型
+
+- backend の schema を変えたら `just gen-api`
+- `openapi-typescript` はルートの devDependency。frontend は TypeScript 6、このパッケージの peer は TypeScript 5
+- 生成物は `frontend/src/api/generated/schema.ts`。手で編集しない
+- `frontend/src/api/types.ts` は生成型の別名だけ。形を直接書かない
+- `frontend/src/api/generated/openapi.json` は中間ファイル。git に入れない
+- CI は `just check-api`（再生成して `git diff --exit-code`）
 
 ## コーディング規約
 
@@ -96,7 +123,7 @@ cd frontend && npm run build
 機能や修正は、次が全部満たせるまで完了ではない。
 
 1. 振る舞いのテストがある。正常系と、主な失敗（バリデーション、404 など）を含む。
-2. API を変えたら `frontend/src/api/types.ts` とクライアント関数も更新している。
+2. API の schema を変えたら `just gen-api` を実行し、生成ファイルをコミットしている。生成ファイルは手で編集しない。
 3. `just lint`（Ruff、Pyright、import-linter、Biome、tsc）と `just test` が通る。公開した画面やビルド成果物に影響する変更は `just build` も通る。
 4. `.env` の実値をコミットしていない。新しい設定は `.env.example` のみを更新している。
 5. 差分を自分で読み、レイヤを飛び越えていない。
@@ -122,7 +149,7 @@ cd frontend && npm run build
 2. `repositories` に Protocol と、当面のインメモリ実装を置く。
 3. `services` にユースケースを書く。テストは HTTP なしで先に書く。
 4. `schemas` と `routes` を足し、`app/api/router.py` に載せる。`tests` で HTTP を検証する。
-5. `frontend/src/api/types.ts` と `src/api/<resource>.ts` を足す。
+5. `just gen-api` を実行する。`src/api/types.ts` には生成型の別名を足し、`src/api/<resource>.ts` を足す。`generated/` は手で編集しない。
 6. `src/features/<resource>/` に hook と画面を置き、`App` から使う。
 7. `just lint` と `just test` を実行する。画面の見た目や操作を変えたときは、下の Playwright MCP でも確認する。
 

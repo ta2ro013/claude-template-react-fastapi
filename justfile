@@ -2,10 +2,15 @@
 default:
     @just --list
 
-# Install backend and frontend dependencies
+# Install backend, frontend, and root hook dependencies
 install:
     cd backend && uv sync --all-groups
     cd frontend && npm install
+    npm install
+
+# Install dependencies and git hooks (lefthook -> .git/hooks)
+setup: install
+    npx lefthook install
 
 # Run the API on :8000 and Vite on :5173
 dev:
@@ -58,5 +63,16 @@ setup-browser:
 build:
     cd frontend && npm run build
 
-# Lint, test, and build the frontend
-check: lint test build
+# Regenerate frontend API types from the FastAPI schema
+gen-api:
+    cd backend && uv run python -m scripts.export_openapi ../frontend/src/api/generated/openapi.json
+    ./node_modules/.bin/openapi-typescript frontend/src/api/generated/openapi.json -o frontend/src/api/generated/schema.ts --alphabetize --empty-objects-unknown --root-types --root-types-no-schema-prefix --root-types-keep-casing
+    cd frontend && ./node_modules/.bin/biome check --write src/api/generated/schema.ts
+
+# Fail when generated API types differ from the FastAPI schema
+check-api: gen-api
+    git diff --exit-code -- frontend/src/api/generated/schema.ts
+    @test -z "$(git status --porcelain --untracked-files=all -- frontend/src/api/generated/schema.ts)"
+
+# Lint, test, build, and confirm generated API types
+check: lint test build check-api

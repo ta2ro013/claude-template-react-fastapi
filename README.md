@@ -20,7 +20,7 @@
 ```bash
 cp backend/.env.example backend/.env
 cp frontend/.env.example frontend/.env.local
-just install
+just setup
 just dev
 ```
 
@@ -33,12 +33,22 @@ just dev
 よく使うコマンド:
 
 ```bash
-just test     # pytest と vitest
-just lint     # ruff、pyright、import-linter、biome、tsc
-just check    # lint、test、frontend の本番ビルド
+just test        # pytest と vitest
+just lint        # ruff、pyright、import-linter、biome、tsc
+just gen-api     # OpenAPI から frontend の型を生成
+just check-api   # 生成型が schema と違うと失敗
+just check       # lint、test、本番ビルド、check-api
 just format
 just setup-browser   # Playwright MCP 用の Chromium。初回だけ
 ```
+
+| 仕組み | 内容 |
+| --- | --- |
+| `just setup` | 依存関係と lefthook。hook は `.git/hooks`。`.claude/hooks` は Claude Code 用 |
+| pre-commit | staged の Python は Ruff、Pyright、import-linter。frontend は Biome。parallel |
+| pre-push | pytest と vitest。省くときは `LEFTHOOK_EXCLUDE=tests git push` |
+| `just gen-api` | `frontend/src/api/generated/schema.ts` を生成。手で編集しない |
+| `src/api` 以外 | `fetch` と HTTP クライアントの import を Biome が失敗させる |
 
 Docker で両方を起動する場合（ソースのマウントはしません。普段の開発は `just dev` です）:
 
@@ -124,7 +134,7 @@ flowchart LR
   repo --> store
 ```
 
-JSON は snake_case のままです。画面は `frontend/src/api` 以外から `fetch` しません。API の route は入出力だけを担当し、ユースケースは service、保存は repository です。データベースへ替えるときは repository の実装を足します。
+JSON は snake_case のままです。画面は `frontend/src/api` 以外から `fetch` しません。型は `just gen-api` の生成物です。API の route は入出力だけを担当し、ユースケースは service、保存は repository です。データベースへ替えるときは repository の実装を足します。
 
 backend の import は、routes、services、repositories、domain の順にだけ向かいます。検査は `just lint-imports` です。
 
@@ -141,6 +151,7 @@ backend の import は、routes、services、repositories、domain の順にだ�
 ```text
 CLAUDE.md
 justfile
+lefthook.yml             git の pre-commit / pre-push
 .mcp.json                Playwright MCP
 docker-compose.yml
 .github/workflows/ci.yml
@@ -150,7 +161,7 @@ docs/                    product, architecture, roadmap, status
   commands/          plan-feature, add-endpoint, review, write-tests, product, architecture, roadmap, status
   skills/            product, architecture, roadmap
   agents/            code-reviewer
-  hooks/             危険なコマンドの拒否、編集後のフォーマット
+  hooks/             Claude Code 用。危険なコマンドの拒否、編集後のフォーマット
 frontend/            Vite, Biome, Vitest
 backend/             uv, Ruff, Pyright, import-linter, pytest, pydantic-settings
 ```

@@ -1,0 +1,12 @@
+{
+  "name": "claude-template-react-fastapi",
+  "private": true,
+  "description": "Git hooks for the React + FastAPI template",
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "lefthook": "^2.0.15",
+    "openapi-typescript": "^7.13.0"
+  }
+}

@@ -13,7 +13,7 @@ model: sonnet
 指摘は次の順で、重要度（必須 / 推奨 / 些細）を付ける。各項目にパスを書く。
 
 - route、schema、service、repository、domain の境界が崩れていないか
-- React コンポーネントが `fetch` していないか。API の型が backend の JSON と揃っているか
+- `src/api` 以外が `fetch` や HTTP クライアントを import していないか。`generated/schema.ts` を手で編集していないか
 - 新しい振る舞いに、成功と主な失敗のテストがあるか
 - 秘密情報や `.env` の実値が差分に無いか
 - 依頼と無関係な差分が混ざっていないか
