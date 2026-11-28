@@ -46,6 +46,8 @@ Docker で両方を起動する場合（ソースのマウントはしません�
 docker compose up --build
 ```
 
+Phase 1（ローカル）の完了確認は、この Compose で行います。条件は `docs/roadmap.md` にあります。Phase 1 が終わるまで、クラウドには進めません。
+
 ## Claude Code での作業
 
 | 場所 | 役割 |
@@ -53,22 +55,52 @@ docker compose up --build
 | `CLAUDE.md` | アーキテクチャ、コマンド、完了の定義、禁止事項。日本語 |
 | `frontend/CLAUDE.md`、`backend/CLAUDE.md` | そのディレクトリでの補足 |
 | `.mcp.json` | Playwright MCP。画面変更のあとにブラウザで確認する |
+| `docs/` | ゴール（product、architecture）とフェーズ（roadmap、status） |
 | `.claude/settings.json` | 開発コマンドの許可、破壊的コマンドと `.env` 読み取りの拒否、編集後のフォーマット |
 | `.claude/commands/` | スラッシュコマンド |
+| `.claude/skills/` | ドキュメント手順とテンプレート。product、architecture、roadmap |
 | `.claude/agents/code-reviewer.md` | 差分を読むだけのレビュアー |
 
 スラッシュコマンド:
 
-- `/plan-feature` … 実装前の計画。ファイルは変更しない
-- `/add-endpoint` … メモと同じ層で、API と画面とテストを足す
-- `/write-tests` … 振る舞いのテストを足して実行する
-- `/review` … 差分のレビュー。ファイルは変更しない
+| コマンド | 動き |
+| --- | --- |
+| `/plan-feature` | 実装前の計画。ファイルは変えない |
+| `/add-endpoint` | メモと同じ層で、API と画面とテストを足す |
+| `/write-tests` | 振る舞いのテストを足して実行する |
+| `/review` | 差分のレビュー。ファイルは変えない |
+| `/product` | 質問して `docs/product.md` を更新する |
+| `/architecture` | `docs/product.md` を読んで `docs/architecture.md` を更新する |
+| `/roadmap` | フェーズと FR / NFR の対応を更新する |
+| `/status` | `docs/status.md` を短く更新する |
 
 完了の定義は「テストがあること」と「`just lint` と `just test` が通ること」です。画面を変えたときは、Playwright MCP で `http://127.0.0.1:5173` を開いて操作も確認します。初回だけ `just setup-browser` で Chromium を入れます。撮影したファイルは `.playwright_mcp/` に残り、git には入りません。このディレクトリは削除して構いません。
 
 秘密は `.env` にだけ書き、example ファイルには書きません。Claude Code はその `.env` を読めない設定です。
 
 個人用の権限の上書きは `.claude/settings.local.json` に書きます。このファイルは git に入りません。
+
+## ドキュメントの流れ
+
+ゴールと、今どのフェーズにいるかを分けます。
+
+```mermaid
+flowchart LR
+  product["product.md ゴール"]
+  architecture["architecture.md ゴール"]
+  roadmap["roadmap.md フェーズ"]
+  status["status.md いま"]
+  product --> architecture --> roadmap --> status
+```
+
+| 文書 | 書くこと |
+| --- | --- |
+| `docs/product.md` | 何を作るか。FR と、NFR の目標値 |
+| `docs/architecture.md` | 目標をどう実現するか。C4 のレベル1から3 |
+| `docs/roadmap.md` | どのフェーズでどの ID を満たすか |
+| `docs/status.md` | 現在のフェーズと、次の一手 |
+
+Phase 1 はローカルの Docker Compose です。`docker compose up --build` で確認します。ここを飛ばしてクラウドには進みません。
 
 ## アーキテクチャ
 
@@ -110,9 +142,11 @@ justfile
 .mcp.json                Playwright MCP
 docker-compose.yml
 .github/workflows/ci.yml
+docs/                    product, architecture, roadmap, status
 .claude/
   settings.json
-  commands/          plan-feature, add-endpoint, review, write-tests
+  commands/          plan-feature, add-endpoint, review, write-tests, product, architecture, roadmap, status
+  skills/            product, architecture, roadmap
   agents/            code-reviewer
   hooks/             危険なコマンドの拒否、編集後のフォーマット
 frontend/            Vite, Biome, Vitest

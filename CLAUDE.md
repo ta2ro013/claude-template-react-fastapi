@@ -4,12 +4,21 @@
 
 回答とコミットメッセージ以外のコード・識別子・コマンドは英語。ユーザーへの説明は日本語でよい。
 
+## ドキュメントとフェーズ
+
+作業の前に `docs/status.md` を読む。実装するのは、今のフェーズが求める範囲だけである。
+
+- `docs/product.md` と `docs/architecture.md` はゴールである。フェーズの途中の妥協は `docs/status.md` に書く。
+- Phase 1 は、ローカルの Docker Compose で全機能が動くことである。ゴール文書にクラウド（例: Azure）と書いてあっても、`docs/roadmap.md` の Phase 1 の完了条件を満たす前に、クラウドの作業を始めない。
+- 実装がゴール文書と食い違うときは、コードを先にずらさない。文書の更新を提案し、ユーザーの同意を得てから直す。直した文書の末尾「変更履歴」に、変更1件につき1行足す。
+
 ## ディレクトリ
 
 ```text
 frontend/     React + TypeScript + Vite。画面と API クライアント
 backend/      FastAPI。HTTP、ユースケース、保存先の境界
-.claude/      権限、フック、スラッシュコマンド、サブエージェント
+docs/         ゴールとフェーズ。product、architecture、roadmap、status
+.claude/      権限、フック、コマンド、スキル、サブエージェント
 ```
 
 `frontend` と `backend` は互いに import しない。契約は HTTP の JSON だけである。
@@ -117,7 +126,7 @@ cd frontend && npm run build
 6. `src/features/<resource>/` に hook と画面を置き、`App` から使う。
 7. `just lint` と `just test` を実行する。画面の見た目や操作を変えたときは、下の Playwright MCP でも確認する。
 
-スラッシュコマンド: `/plan-feature`、`/add-endpoint`、`/write-tests`、`/review`。レビュー専用のサブエージェントは `code-reviewer`。
+スラッシュコマンド: `/plan-feature`、`/add-endpoint`、`/write-tests`、`/review`、`/product`、`/architecture`、`/roadmap`、`/status`。レビュー専用のサブエージェントは `code-reviewer`。
 
 ## サンプル API
 
