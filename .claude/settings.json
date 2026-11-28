@@ -40,16 +40,24 @@
       "Bash(git stash)",
       "Bash(git stash *)",
       "Bash(git restore)",
-      "Bash(git restore *)"
+      "Bash(git restore *)",
+      "Bash(rm -rf .playwright_mcp)",
+      "Bash(rm -rf .playwright_mcp *)",
+      "Bash(rm -rf .playwright_mcp/)",
+      "Bash(rm -rf .playwright_mcp/*)",
+      "Bash(rm -r .playwright_mcp)",
+      "Bash(rm -r .playwright_mcp *)",
+      "Bash(rm -fr .playwright_mcp)",
+      "Bash(rm -fr .playwright_mcp *)",
+      "Bash(rm -rf ./.playwright_mcp)",
+      "Bash(rm -rf ./.playwright_mcp *)",
+      "mcp__playwright__*"
     ],
     "ask": [
       "Bash(git push *)",
       "Bash(gh *)"
     ],
     "deny": [
-      "Bash(rm -rf *)",
-      "Bash(rm -fr *)",
-      "Bash(rm -r *)",
       "Bash(git push --force *)",
       "Bash(git push -f *)",
       "Bash(git reset --hard *)",
@@ -66,6 +74,7 @@
       "Read(id_rsa.pub)"
     ]
   },
+  "enabledMcpjsonServers": ["playwright"],
   "hooks": {
     "PreToolUse": [
       {

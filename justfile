@@ -46,6 +46,10 @@ format:
     cd backend && uv run ruff format . && uv run ruff check --fix .
     cd frontend && npm run format
 
+# Install Chromium and its OS libraries for Playwright MCP
+setup-browser:
+    npx --yes playwright install --with-deps chromium
+
 # Production build of the frontend
 build:
     cd frontend && npm run build

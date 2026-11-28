@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Deny destructive bash even when it is wrapped in a compound command.
-# Exit 0 with no output to leave the normal permission flow unchanged.
+# Recursive rm is denied except when every target is .playwright_mcp
+# (Playwright MCP snapshots). Exit 0 with no output to leave the normal
+# permission flow unchanged.
 command=$(jq -r '.tool_input.command // empty' 2>/dev/null || true)
 if [[ -z "$command" ]]; then
   exit 0
@@ -19,9 +21,59 @@ deny() {
   exit 0
 }
 
-if printf '%s' "$lower" | grep -Eq '(^|[;&|`(])[[:space:]]*rm[[:space:]]+(-[a-z]*r[a-z]*|--recursive)'; then
-  deny "再帰削除 (rm -r / rm -rf) は禁止です。対象ファイルを指定して削除してください。"
-fi
+is_playwright_output() {
+  local path="$1"
+  path="${path%/}"
+  if [[ "$path" == *..* || -z "$path" ]]; then
+    return 1
+  fi
+  case "$path" in
+    .playwright_mcp | .playwright_mcp/* | ./.playwright_mcp | ./.playwright_mcp/*)
+      return 0
+      ;;
+  esac
+  if [[ "$path" == */.playwright_mcp || "$path" == */.playwright_mcp/* ]]; then
+    return 0
+  fi
+  return 1
+}
+
+# Split on command separators, then inspect each rm.
+while IFS= read -r segment; do
+  segment="${segment#"${segment%%[![:space:]]*}"}"
+  segment="${segment%"${segment##*[![:space:]]}"}"
+  [[ -z "$segment" ]] && continue
+  [[ "$segment" == rm[[:space:]]* ]] || continue
+
+  read -ra tokens <<< "$segment"
+  recursive=0
+  targets=()
+  for ((i = 1; i < ${#tokens[@]}; i++)); do
+    token="${tokens[$i]}"
+    token="${token#\'}"
+    token="${token%\'}"
+    token="${token#\"}"
+    token="${token%\"}"
+    if [[ "$token" == --recursive ]]; then
+      recursive=1
+    elif [[ "$token" == -* && "$token" == *r* ]]; then
+      recursive=1
+    elif [[ "$token" != -* ]]; then
+      targets+=("$token")
+    fi
+  done
+
+  if [[ "$recursive" -eq 1 ]]; then
+    if [[ ${#targets[@]} -eq 0 ]]; then
+      deny "再帰削除 (rm -r / rm -rf) は禁止です。例外は .playwright_mcp 配下だけです。"
+    fi
+    for target in "${targets[@]}"; do
+      if ! is_playwright_output "$target"; then
+        deny "再帰削除 (rm -r / rm -rf) は禁止です。例外は .playwright_mcp 配下だけです。"
+      fi
+    done
+  fi
+done < <(printf '%s\n' "$lower" | sed -E 's/&&|;|\|\|/\n/g' | sed -E 's/\|/\n/g')
 
 if printf '%s' "$lower" | grep -Eq 'git[[:space:]]+reset[[:space:]]+--hard'; then
   deny "git reset --hard は禁止です。"

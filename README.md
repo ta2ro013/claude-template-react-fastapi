@@ -37,6 +37,7 @@ just test     # pytest と vitest
 just lint     # ruff、pyright、biome、tsc
 just check    # lint、test、frontend の本番ビルド
 just format
+just setup-browser   # Playwright MCP 用の Chromium。初回だけ
 ```
 
 Docker で両方を起動する場合（ソースのマウントはしません。普段の開発は `just dev` です）:
@@ -51,6 +52,7 @@ docker compose up --build
 | --- | --- |
 | `CLAUDE.md` | アーキテクチャ、コマンド、完了の定義、禁止事項。日本語 |
 | `frontend/CLAUDE.md`、`backend/CLAUDE.md` | そのディレクトリでの補足 |
+| `.mcp.json` | Playwright MCP。画面変更のあとにブラウザで確認する |
 | `.claude/settings.json` | 開発コマンドの許可、破壊的コマンドと `.env` 読み取りの拒否、編集後のフォーマット |
 | `.claude/commands/` | スラッシュコマンド |
 | `.claude/agents/code-reviewer.md` | 差分を読むだけのレビュアー |
@@ -62,7 +64,9 @@ docker compose up --build
 - `/write-tests` … 振る舞いのテストを足して実行する
 - `/review` … 差分のレビュー。ファイルは変更しない
 
-完了の定義は「テストがあること」と「`just lint` と `just test` が通ること」です。秘密は `.env` にだけ書き、example ファイルには書きません。Claude Code はその `.env` を読めない設定です。
+完了の定義は「テストがあること」と「`just lint` と `just test` が通ること」です。画面を変えたときは、Playwright MCP で `http://127.0.0.1:5173` を開いて操作も確認します。初回だけ `just setup-browser` で Chromium を入れます。撮影したファイルは `.playwright_mcp/` に残り、git には入りません。このディレクトリは削除して構いません。
+
+秘密は `.env` にだけ書き、example ファイルには書きません。Claude Code はその `.env` を読めない設定です。
 
 個人用の権限の上書きは `.claude/settings.local.json` に書きます。このファイルは git に入りません。
 
@@ -103,6 +107,7 @@ JSON は snake_case のままです。画面は `frontend/src/api` 以外から 
 ```text
 CLAUDE.md
 justfile
+.mcp.json                Playwright MCP
 docker-compose.yml
 .github/workflows/ci.yml
 .claude/

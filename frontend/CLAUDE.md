@@ -36,3 +36,4 @@ npm run build
 - 相対 import は拡張子付き。型は `import type`。
 - テストは Vitest + Testing Library。1関数1振る舞い。AAA の区切りは `// Arrange`、`// Act`、`// Assert`。ユーザーが見る文言と操作を検証し、コンポーネントの内部 state は直接触らない。
 - スタイルは `src/index.css` の素の CSS。見た目のための依存を、依頼なしに足さない。
+- 画面の見た目や操作を変えたあとは、ルートの Playwright MCP で `http://127.0.0.1:5173` を確認する。初回は `just setup-browser`。

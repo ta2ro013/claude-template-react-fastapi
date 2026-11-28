@@ -48,6 +48,7 @@ just test             # pytest と vitest
 just lint             # ruff、pyright、biome、tsc
 just format           # ruff format と biome format
 just check            # lint + test + frontend build
+just setup-browser   # Playwright 用 Chromium（初回だけ）
 ```
 
 個別:
@@ -99,7 +100,7 @@ cd frontend && npm run build
 - `frontend` から `backend` のファイルを import する。逆も同じ。
 - コンポーネントや hook 以外の場所に `fetch` を増やす。`src/api/client.ts` の `request` を経由する。
 - 秘密やトークンをソースやログやチャットの貼り付けに含める。`.env` は読めない前提で、値はユーザーがローカルファイルへ書く。
-- `git push --force`、`git reset --hard`、`git clean -f`、`rm -rf`、`sudo` を実行する。
+- `git push --force`、`git reset --hard`、`git clean -f`、`sudo`、対象を限らない `rm -rf` を実行する。例外は `.playwright_mcp` 配下の削除だけ。
 - サンプルのインメモリ実装を、説明なしに ORM や認証基盤へ広げない。必要なら repository の差し替えとして計画してから行う。
 - 生成したコードを読まずに、無関係なファイルまで整形・改名して差分を膨らませる。
 - 依頼されていないリファクタを、機能追加のコミットに混ぜる。
@@ -114,7 +115,7 @@ cd frontend && npm run build
 4. `schemas` と `routes` を足し、`app/api/router.py` に載せる。`tests` で HTTP を検証する。
 5. `frontend/src/api/types.ts` と `src/api/<resource>.ts` を足す。
 6. `src/features/<resource>/` に hook と画面を置き、`App` から使う。
-7. `just lint` と `just test` を実行する。
+7. `just lint` と `just test` を実行する。画面の見た目や操作を変えたときは、下の Playwright MCP でも確認する。
 
 スラッシュコマンド: `/plan-feature`、`/add-endpoint`、`/write-tests`、`/review`。レビュー専用のサブエージェントは `code-reviewer`。
 
@@ -130,3 +131,12 @@ cd frontend && npm run build
 | DELETE | `/api/notes/{id}` | 204 |
 
 開発時、ブラウザは `http://localhost:5173` を開き、`/api` は Vite が `API_PROXY_TARGET`（既定 `http://127.0.0.1:8000`）へ転送する。別オリジンを本番ビルドから呼ぶときだけ `frontend/.env.local` の `VITE_API_BASE_URL` を設定する。
+
+## 画面の確認（Playwright MCP）
+
+`.mcp.json` の `playwright` が `@playwright/mcp` を起動する。画面、フォーム、表示データを変えたあとは、Vitest に加えてこのブラウザで確認する。
+
+1. 初回だけ `just setup-browser` を実行する。Chromium と、Linux で必要な OS ライブラリを入れる。すでに Chrome があるなら、`.mcp.json` の args に `--browser` と `chrome` を足してインストールを省ける。
+2. `just dev` で API と Vite を起動する。
+3. Playwright MCP で `http://127.0.0.1:5173` を開き、変えた操作を行う。コンソールエラーと、期待した表示を見る。
+4. 自動保存のスクリーンショットは `.playwright_mcp/` に溜まる。git に入れない。溢れたらそのディレクトリだけ削除してよい。他のパスの `rm -rf` はフックが止める。
