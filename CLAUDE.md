@@ -10,7 +10,7 @@
 
 - `docs/product.md` と `docs/architecture.md` はゴールである。フェーズの途中の妥協は `docs/status.md` に書く。
 - Phase 1 は、ローカルの Docker Compose で全機能が動くことである。ゴール文書にクラウド（例: Azure）と書いてあっても、`docs/roadmap.md` の Phase 1 の完了条件を満たす前に、クラウドの作業を始めない。
-- 実装がゴール文書と食い違うときは、コードを先にずらさない。文書の更新を提案し、ユーザーの同意を得てから直す。直した文書の末尾「変更履歴」に、変更1件につき1行足す。
+- 実装がゴール文書と食い違うときは、コードを先にずらさない。文書の更新を提案し、ユーザーの同意を得てから直す。変更の履歴は git に残す。
 
 ## ディレクトリ
 
@@ -54,7 +54,7 @@ docs/         ゴールとフェーズ。product、architecture、roadmap、stat
 just install          # uv sync と npm install
 just dev              # API :8000 と Vite :5173
 just test             # pytest と vitest
-just lint             # ruff、pyright、biome、tsc
+just lint             # ruff、pyright、import-linter、biome、tsc
 just format           # ruff format と biome format
 just check            # lint + test + frontend build
 just setup-browser   # Playwright 用 Chromium（初回だけ）
@@ -97,7 +97,7 @@ cd frontend && npm run build
 
 1. 振る舞いのテストがある。正常系と、主な失敗（バリデーション、404 など）を含む。
 2. API を変えたら `frontend/src/api/types.ts` とクライアント関数も更新している。
-3. `just lint`（Ruff、Pyright、Biome、tsc）と `just test` が通る。公開した画面やビルド成果物に影響する変更は `just build` も通る。
+3. `just lint`（Ruff、Pyright、import-linter、Biome、tsc）と `just test` が通る。公開した画面やビルド成果物に影響する変更は `just build` も通る。
 4. `.env` の実値をコミットしていない。新しい設定は `.env.example` のみを更新している。
 5. 差分を自分で読み、レイヤを飛び越えていない。
 

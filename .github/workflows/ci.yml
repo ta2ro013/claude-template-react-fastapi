@@ -25,6 +25,7 @@ jobs:
           cache-dependency-glob: backend/uv.lock
       - uses: extractions/setup-just@v4
       - run: uv sync --directory backend --frozen --all-groups
+      - run: just lint-imports
       - run: just lint-backend
       - run: just test-backend
 

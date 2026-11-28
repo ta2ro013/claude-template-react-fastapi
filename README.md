@@ -34,7 +34,7 @@ just dev
 
 ```bash
 just test     # pytest と vitest
-just lint     # ruff、pyright、biome、tsc
+just lint     # ruff、pyright、import-linter、biome、tsc
 just check    # lint、test、frontend の本番ビルド
 just format
 just setup-browser   # Playwright MCP 用の Chromium。初回だけ
@@ -126,6 +126,8 @@ flowchart LR
 
 JSON は snake_case のままです。画面は `frontend/src/api` 以外から `fetch` しません。API の route は入出力だけを担当し、ユースケースは service、保存は repository です。データベースへ替えるときは repository の実装を足します。
 
+backend の import は、routes、services、repositories、domain の順にだけ向かいます。検査は `just lint-imports` です。
+
 見本の API:
 
 | メソッド | パス | 内容 |
@@ -150,7 +152,7 @@ docs/                    product, architecture, roadmap, status
   agents/            code-reviewer
   hooks/             危険なコマンドの拒否、編集後のフォーマット
 frontend/            Vite, Biome, Vitest
-backend/             uv, Ruff, Pyright, pytest, pydantic-settings
+backend/             uv, Ruff, Pyright, import-linter, pytest, pydantic-settings
 ```
 
 ライセンスは、このテンプレートから作ったリポジトリ側で決めてください。

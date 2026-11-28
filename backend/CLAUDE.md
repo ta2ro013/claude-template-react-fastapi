@@ -16,6 +16,12 @@ FastAPI アプリケーション。ルートの `CLAUDE.md` が全体規則で�
 
 新しいリソースは `notes` と同じファイル分割にする。例外を HTTP に変える処理は `app/api/errors.py` に足す。
 
+import の向きは `lint-imports` が検査する。
+
+- 順は `app.api.routes`、`app.services`、`app.repositories`、`app.domain`
+- domain は他の層を import しない
+- routes は repositories を直接 import しない
+
 ## コマンド
 
 ```bash
@@ -25,6 +31,7 @@ uv run pytest
 uv run ruff check .
 uv run ruff format .
 uv run pyright
+uv run lint-imports
 ```
 
 依存は `uv add` / `uv add --dev`。`uv.lock` をコミットする。テスト用 HTTP クライアントは `httpx2`（Starlette の `TestClient` が要求する）。
