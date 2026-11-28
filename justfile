@@ -31,11 +31,15 @@ test-frontend:
     cd frontend && npm test
 
 # Lint and typecheck both sides
-lint: lint-backend lint-frontend
+lint: lint-imports lint-backend lint-frontend
 
 # Ruff and Pyright
 lint-backend:
     cd backend && uv run ruff check . && uv run ruff format --check . && uv run pyright
+
+# Import direction: routes -> services -> repositories -> domain
+lint-imports:
+    cd backend && uv run lint-imports
 
 # Biome and tsc
 lint-frontend:

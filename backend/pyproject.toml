@@ -12,6 +12,7 @@ dependencies = [
 [dependency-groups]
 dev = [
   "httpx2>=2.16.2",
+  "import-linter>=2.17",
   "pyright>=1.1.390",
   "pytest>=8.3",
   "ruff>=0.8",
@@ -44,3 +45,42 @@ pythonVersion = "3.12"
 typeCheckingMode = "standard"
 include = ["app", "tests"]
 extraPaths = ["."]
+
+[tool.importlinter]
+root_packages = ["app"]
+
+[[tool.importlinter.contracts]]
+name = "Routes, services, repositories, and domain point one way"
+type = "layers"
+layers = [
+  "app.api.routes",
+  "app.services",
+  "app.repositories",
+  "app.domain",
+]
+
+[[tool.importlinter.contracts]]
+name = "Routes do not import repositories directly"
+type = "forbidden"
+source_modules = ["app.api.routes"]
+forbidden_modules = ["app.repositories"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "Domain imports nothing from the other app layers"
+type = "forbidden"
+source_modules = ["app.domain"]
+forbidden_modules = [
+  "app.api",
+  "app.services",
+  "app.repositories",
+  "app.schemas",
+  "app.core",
+  "app.main",
+]
+
+[[tool.importlinter.contracts]]
+name = "Services and repositories do not import the HTTP layer"
+type = "forbidden"
+source_modules = ["app.services", "app.repositories"]
+forbidden_modules = ["app.api"]
