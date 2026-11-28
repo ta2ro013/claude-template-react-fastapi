@@ -23,16 +23,16 @@ React + TypeScript + Vite。全体規則はルートの `CLAUDE.md`。
 ```bash
 npm run dev
 npm test
-npm run lint
-npm run format
-npm run typecheck
+npm run lint       # biome check
+npm run format     # biome check --write
+npm run typecheck  # tsc
 npm run build
 ```
 
 ## 規約
 
-- TypeScript は 6 系。7 へ上げると typescript-eslint が動かない。
+- 整形と lint は Biome。型チェックは `tsc`。TypeScript は 6 系。
 - `strict` と `noUncheckedIndexedAccess`。`any` は禁止。
 - 相対 import は拡張子付き。型は `import type`。
-- テストは Vitest + Testing Library。ユーザーが見る文言と操作を検証し、コンポーネントの内部 state は直接触らない。
+- テストは Vitest + Testing Library。1関数1振る舞い。AAA の区切りは `// Arrange`、`// Act`、`// Assert`。ユーザーが見る文言と操作を検証し、コンポーネントの内部 state は直接触らない。
 - スタイルは `src/index.css` の素の CSS。見た目のための依存を、依頼なしに足さない。

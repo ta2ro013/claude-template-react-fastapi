@@ -1,4 +1,4 @@
-# Optional. Day-to-day development is `make dev` on the host.
+# Optional. Day-to-day development is `just dev` on the host.
 # This file boots both processes in containers without mounting source,
 # so it runs the image contents rather than your live edits.
 services:

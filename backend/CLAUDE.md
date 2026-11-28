@@ -24,6 +24,7 @@ uv run uvicorn app.main:app --reload --port 8000
 uv run pytest
 uv run ruff check .
 uv run ruff format .
+uv run pyright
 ```
 
 依存は `uv add` / `uv add --dev`。`uv.lock` をコミットする。テスト用 HTTP クライアントは `httpx2`（Starlette の `TestClient` が要求する）。
@@ -31,6 +32,8 @@ uv run ruff format .
 ## テスト
 
 `create_app(settings)` は呼び出しごとに空のインメモリ store を作る。モジュール直下の `app` をテスト間で共有しない。時刻と ID に依存する service テストは、コンストラクタの `clock` と `ids` を差し替える。
+
+テストは1関数1振る舞い、AAA（`# Arrange` / `# Act` / `# Assert` の区切りコメント）で書く。詳細はルートの `CLAUDE.md`。
 
 ## 設定
 

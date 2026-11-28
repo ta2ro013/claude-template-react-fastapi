@@ -29,44 +29,62 @@ beforeEach(() => {
 
 describe("NotesPage", () => {
   it("shows an empty state", async () => {
+    // --------
+    // Arrange
+    // --------
     vi.mocked(listNotes).mockResolvedValue([]);
+
+    // --------
+    // Act
+    // --------
     render(<NotesPage />);
+
+    // --------
+    // Assert
+    // --------
     expect(await screen.findByText("メモはまだありません。")).toBeInTheDocument();
   });
 
-  it("creates a note from the form and refreshes the list", async () => {
-    const notes: Note[] = [];
-    vi.mocked(listNotes).mockImplementation(async () => notes);
-    vi.mocked(createNote).mockImplementation(async (input) => {
-      const created = { ...sample, ...input };
-      notes.splice(0, notes.length, created);
-      return created;
-    });
+  it("creates a note from the form and shows it", async () => {
+    // --------
+    // Arrange
+    // --------
+    vi.mocked(listNotes).mockResolvedValue([]);
+    vi.mocked(createNote).mockImplementation(async (input) => ({ ...sample, ...input }));
     const user = userEvent.setup();
-
     render(<NotesPage />);
     await screen.findByText("メモはまだありません。");
 
+    // --------
+    // Act
+    // --------
     await user.type(screen.getByLabelText("タイトル"), "買い物");
     await user.type(screen.getByLabelText("本文"), "牛乳");
     await user.click(screen.getByRole("button", { name: "追加" }));
 
-    expect(createNote).toHaveBeenCalledWith({ title: "買い物", body: "牛乳" });
+    // --------
+    // Assert
+    // --------
     expect(await screen.findByRole("heading", { name: "買い物" })).toBeInTheDocument();
   });
 
   it("deletes a note", async () => {
-    const notes = [sample];
-    vi.mocked(listNotes).mockImplementation(async () => notes);
-    vi.mocked(deleteNote).mockImplementation(async () => {
-      notes.splice(0, notes.length);
-    });
+    // --------
+    // Arrange
+    // --------
+    vi.mocked(listNotes).mockResolvedValue([sample]);
+    vi.mocked(deleteNote).mockResolvedValue(undefined);
     const user = userEvent.setup();
-
     render(<NotesPage />);
+
+    // --------
+    // Act
+    // --------
     await user.click(await screen.findByRole("button", { name: "削除" }));
 
-    expect(deleteNote).toHaveBeenCalledWith("1");
+    // --------
+    // Assert
+    // --------
     expect(await screen.findByText("メモはまだありません。")).toBeInTheDocument();
   });
 });

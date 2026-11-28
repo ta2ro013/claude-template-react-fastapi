@@ -1,6 +1,6 @@
 # Claude Code 向け React + FastAPI テンプレート
 
-顧客デモや社内アプリの原型を、Claude Code（Anthropic の CLI コーディングエージェント）と一緒に始めるための GitHub テンプレートです。会社固有の処理は入っていません。画面は React（TypeScript、Vite）、API は FastAPI です。
+Claude Code（Anthropic の CLI コーディングエージェント）と一緒にアプリを始めるための GitHub テンプレートです。特定の組織や業務のコードは入っていません。画面は React（TypeScript、Vite）、API は FastAPI です。
 
 最初から層を分けてあり、あとから整理するときの土台にします。同梱の「メモ」は、その切り方の見本です。データはプロセス内メモリにあり、API を止めると消えます。
 
@@ -15,31 +15,31 @@
 
 ## 初回セットアップ
 
-必要です: Node.js 22 以上、Python 3.12、[uv](https://docs.astral.sh/uv/)、Git。
+必要です: Node.js 22 以上、Python 3.12、[uv](https://docs.astral.sh/uv/)、[just](https://just.systems/)、Git。
 
 ```bash
 cp backend/.env.example backend/.env
 cp frontend/.env.example frontend/.env.local
-make install
-make dev
+just install
+just dev
 ```
 
 - 画面: http://localhost:5173
 - API: http://localhost:8000/api/health
 - API ドキュメント: http://localhost:8000/docs
 
-`make dev` は API と Vite を同時に起動します。ブラウザは Vite だけを見ます。`/api` への通信は Vite が `127.0.0.1:8000` へ中継します。フロントの `.env.local` は、通常そのままで動きます。
+`just dev` は API と Vite を同時に起動します。ブラウザは Vite だけを見ます。`/api` への通信は Vite が `127.0.0.1:8000` へ中継します。フロントの `.env.local` は、通常そのままで動きます。
 
 よく使うコマンド:
 
 ```bash
-make test     # pytest と vitest
-make lint     # ruff、eslint、prettier、tsc
-make check    # lint、test、frontend の本番ビルド
-make format
+just test     # pytest と vitest
+just lint     # ruff、pyright、biome、tsc
+just check    # lint、test、frontend の本番ビルド
+just format
 ```
 
-Docker で両方を起動する場合（ソースのマウントはしません。普段の開発は `make dev` です）:
+Docker で両方を起動する場合（ソースのマウントはしません。普段の開発は `just dev` です）:
 
 ```bash
 docker compose up --build
@@ -62,7 +62,7 @@ docker compose up --build
 - `/write-tests` … 振る舞いのテストを足して実行する
 - `/review` … 差分のレビュー。ファイルは変更しない
 
-完了の定義は「テストがあること」と「`make lint` と `make test` が通ること」です。秘密は `.env` にだけ書き、example ファイルには書きません。Claude Code はその `.env` を読めない設定です。
+完了の定義は「テストがあること」と「`just lint` と `just test` が通ること」です。秘密は `.env` にだけ書き、example ファイルには書きません。Claude Code はその `.env` を読めない設定です。
 
 個人用の権限の上書きは `.claude/settings.local.json` に書きます。このファイルは git に入りません。
 
@@ -102,7 +102,7 @@ JSON は snake_case のままです。画面は `frontend/src/api` 以外から 
 
 ```text
 CLAUDE.md
-Makefile
+justfile
 docker-compose.yml
 .github/workflows/ci.yml
 .claude/
@@ -110,8 +110,8 @@ docker-compose.yml
   commands/          plan-feature, add-endpoint, review, write-tests
   agents/            code-reviewer
   hooks/             危険なコマンドの拒否、編集後のフォーマット
-frontend/            Vite, ESLint, Prettier, Vitest
-backend/             uv, Ruff, pytest, pydantic-settings
+frontend/            Vite, Biome, Vitest
+backend/             uv, Ruff, Pyright, pytest, pydantic-settings
 ```
 
 ライセンスは、このテンプレートから作ったリポジトリ側で決めてください。

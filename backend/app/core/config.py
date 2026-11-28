@@ -1,9 +1,16 @@
 import json
+from enum import StrEnum
 from functools import lru_cache
-from typing import Annotated, Literal
+from typing import Annotated
 
 from pydantic import BeforeValidator, Field
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+
+
+class Environment(StrEnum):
+    LOCAL = "local"
+    TEST = "test"
+    PRODUCTION = "production"
 
 
 def _parse_cors_origins(value: object) -> object:
@@ -32,7 +39,7 @@ class Settings(BaseSettings):
     )
 
     name: str = "demo-api"
-    environment: Literal["local", "test", "production"] = "local"
+    environment: Environment = Environment.LOCAL
     cors_origins: Annotated[
         list[str],
         NoDecode,

@@ -12,7 +12,6 @@ export function useNotes() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const [revision, setRevision] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -36,14 +35,13 @@ export function useNotes() {
     return () => {
       cancelled = true;
     };
-  }, [revision]);
+  }, []);
 
   const runWrite = useCallback(async (action: () => Promise<unknown>, fallback: string) => {
     setSaving(true);
     setError(null);
     try {
       await action();
-      setRevision((current) => current + 1);
     } catch (caught) {
       const message = messageFrom(caught, fallback);
       setError(message);
@@ -54,18 +52,29 @@ export function useNotes() {
   }, []);
 
   const create = useCallback(
-    (input: NoteCreate) => runWrite(() => createNote(input), "メモの作成に失敗しました"),
+    (input: NoteCreate) =>
+      runWrite(async () => {
+        const created = await createNote(input);
+        setNotes((current) => [created, ...current]);
+      }, "メモの作成に失敗しました"),
     [runWrite],
   );
 
   const update = useCallback(
     (id: string, input: NoteUpdate) =>
-      runWrite(() => updateNote(id, input), "メモの更新に失敗しました"),
+      runWrite(async () => {
+        const updated = await updateNote(id, input);
+        setNotes((current) => current.map((note) => (note.id === id ? updated : note)));
+      }, "メモの更新に失敗しました"),
     [runWrite],
   );
 
   const remove = useCallback(
-    (id: string) => runWrite(() => deleteNote(id), "メモの削除に失敗しました"),
+    (id: string) =>
+      runWrite(async () => {
+        await deleteNote(id);
+        setNotes((current) => current.filter((note) => note.id !== id));
+      }, "メモの削除に失敗しました"),
     [runWrite],
   );
 

@@ -32,9 +32,9 @@ case "$file" in
       "$root"/frontend/*) ;;
       *) exit 0 ;;
     esac
-    prettier_bin="$root/frontend/node_modules/.bin/prettier"
-    if [[ -x "$prettier_bin" ]]; then
-      (cd "$root/frontend" && "$prettier_bin" --write --ignore-unknown "$file" >/dev/null 2>&1) || true
+    biome_bin="$root/frontend/node_modules/.bin/biome"
+    if [[ -x "$biome_bin" ]]; then
+      (cd "$root/frontend" && "$biome_bin" check --write "$file" >/dev/null 2>&1) || true
     fi
     ;;
 esac
